@@ -24,23 +24,27 @@ public final class Main {
      */
     public static void main(final String[] args) {
         final Properties properties = loadPropertiesFromFile(PROPERTIES_FILE);
-        properties.forEach((k, v) -> LOG.info(k + "=" + v));
+        properties.forEach((k, v) -> LOG.info("{}={}", k, v));
     }
 
     /**
-     * Loads properties from provided file.
+     * Loads properties from a file on the classpath.
      *
-     * @param fileName The file to load the properties from
-     * @return The loaded properties
+     * @param fileName The classpath resource to load the properties from
+     * @return The loaded properties, empty if the file is missing or can't be read
      */
     public static Properties loadPropertiesFromFile(final String fileName) {
         final Properties properties = new Properties();
 
         try (InputStream resourceAsStream = Thread.currentThread().getContextClassLoader()
                 .getResourceAsStream(fileName)) {
-            properties.load(resourceAsStream);
+            if (resourceAsStream == null) {
+                LOG.error("Properties file not found on the classpath: {}", fileName);
+            } else {
+                properties.load(resourceAsStream);
+            }
         } catch (IOException e) {
-            LOG.error("Unable to load properties file: " + fileName);
+            LOG.error("Unable to load properties file: {}", fileName, e);
         }
 
         return properties;

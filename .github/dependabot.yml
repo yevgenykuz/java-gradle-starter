@@ -4,7 +4,19 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
-    reviewers:
-      - "yevgenykuz"
     assignees:
       - "yevgenykuz"
+    groups:
+      # one PR a month for all minor and patch bumps; major versions still get their own PR
+      gradle-minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    assignees:
+      - "yevgenykuz"
+    groups:
+      github-actions:
+        patterns: ["*"]
