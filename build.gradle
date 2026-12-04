@@ -1,35 +1,40 @@
 plugins {
     id 'java' // add java compilation, testing and bundling
-    id 'com.github.johnrengelman.shadow' version '8.1.1' // build an executable JAR with all dependencies [shadowJar]
+    id 'com.gradleup.shadow' version '9.6.1' // build an executable JAR with all dependencies [shadowJar]
     id 'maven-publish' // add project information (developers, license, etc.) and publish to maven repository
     id 'signing' // generate a signature and checksum files for each artifact.
     id 'jacoco' // codecov code coverage integration with JaCoCo [jacocoTestReport]
     id 'checkstyle' // Checkstyle checks [check]
     id 'pmd' // PMD checks [check]
-    id 'com.github.spotbugs' version '6.2.1' // SpotBugs checks [check]
+    id 'com.github.spotbugs' version '6.5.15' // SpotBugs checks [check]
 }
 
 group = 'com.yevgenyk'
 version = '1.0.0-SNAPSHOT'
 description = 'Java, gradle based, playground starter project'
 
-sourceCompatibility = '11'
-
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    implementation 'ch.qos.logback:logback-classic:1.5.18'
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.2'
-    testImplementation 'org.junit.platform:junit-platform-console-standalone:1.13.2'
-    testImplementation 'org.hamcrest:hamcrest-library:3.0'
+    implementation 'ch.qos.logback:logback-classic:1.6.8'
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.hamcrest:hamcrest:3.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
+    // code quality tools, declared here (not as toolVersion) so Dependabot keeps them up to date
+    checkstyle 'com.puppycrawl.tools:checkstyle:14.5.0'
+    pmd 'net.sourceforge.pmd:pmd-java:7.30.0'
+    pmd 'net.sourceforge.pmd:pmd-ant:7.30.0' // keep at the same version as pmd-java
     spotbugsPlugins 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.14.0' // SpotBugs security checks plugin
 }
 
-// set compiler encoding to UTF-8 in all tasks with JavaCompile type
+// compile for Java 17 bytecode and APIs with whatever JDK (17 or newer) runs Gradle,
+// so the CI matrix also tests the build on newer JDKs; set compiler encoding to UTF-8
 tasks.withType(JavaCompile).configureEach {
+    options.release = 17
     options.encoding = 'UTF-8'
 }
 
@@ -37,12 +42,12 @@ tasks.withType(JavaCompile).configureEach {
 // see profile-development.gradle and profile-production.gradle
 if (!hasProperty('profile')) ext.profile = 'development'
 apply from: "profile-${profile}.gradle"
+def resourceTokens = ['p1': project.property('p1')] // read at configuration time
 processResources {
+    inputs.properties(resourceTokens) // re-run when a profile value changes
     filesMatching('**/temp.properties') {
         //noinspection UnnecessaryQualifiedReference
-        filter org.apache.tools.ant.filters.ReplaceTokens, tokens: [
-                'p1': project.property('p1')
-        ]
+        filter org.apache.tools.ant.filters.ReplaceTokens, tokens: resourceTokens
     }
 }
 
@@ -53,11 +58,11 @@ jar {
                 'Main-Class': 'com.yevgenyk.Main'
         )
     }
-    setArchiveClassifier('original') // append '-original' to compiled jar
+    archiveClassifier = 'original' // append '-original' to compiled jar
 }
 
 shadowJar {
-    setArchiveClassifier(null) // rename compiled shadowJar (with dependencies) to the original name
+    archiveClassifier = '' // rename compiled shadowJar (with dependencies) to the original name
 }
 
 java {
@@ -98,14 +103,11 @@ publishing {
     }
 }
 
+// signing is required only when publishing to a remote repository (publish task), so local builds
+// and publishToMavenLocal work without a signing key
 signing {
+    required { gradle.taskGraph.hasTask('publish') }
     sign publishing.publications.mavenJava
-}
-
-javadoc {
-    if (JavaVersion.current().isJava9Compatible()) {
-        options.addBooleanOption('html5', true)
-    }
 }
 
 test {
@@ -123,16 +125,14 @@ check.dependsOn jacocoTestReport
 
 // Checkstyle checks
 checkstyle {
-    toolVersion '10.3.3'
-    configFile file('tools/checkstyle.xml')
-    maxWarnings 0
+    configFile = file('tools/checkstyle.xml')
+    maxWarnings = 0
 }
 
 // PMD checks
 pmd {
-    toolVersion '6.39.0'
-    ruleSetFiles file('tools/pmd-ruleset.xml')
-    consoleOutput true
+    ruleSetFiles = files('tools/pmd-ruleset.xml')
+    consoleOutput = true
 }
 
 // SpotBugs checks
