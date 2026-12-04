@@ -12,7 +12,7 @@ This starter includes:
 * **Logback** - Console and rotating file logging - see [logback.xml](src/main/resources/logback.xml)
 * **JUnit 6 + Hamcrest** - Testing frameworks
 * **Executable jar creation** - See the Shadow plugin section in [build.gradle](build.gradle)
-* **GitHub Actions CI with Codecov** - Builds and checks on JDK 17, 21 and 25 on Linux, macOS and Windows, and
+* **GitHub Actions CI with Codecov** - Builds and checks on JDK 21 and 25 on Linux, macOS and Windows, and
   reports coverage to Codecov - see [ci.yml](.github/workflows/ci.yml)
 * **Basic Gradle profiles with parameter injection** - See [temp.properties](src/main/resources/temp.properties)
   and [build.gradle](build.gradle)
@@ -25,7 +25,7 @@ This starter includes:
 
 ## Requirements
 
-* JDK 17 or newer. The Gradle wrapper downloads the right Gradle version on first use.
+* JDK 21 or newer. The Gradle wrapper downloads the right Gradle version on first use.
 
 ## Usage
 
