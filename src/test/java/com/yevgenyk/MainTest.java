@@ -5,6 +5,8 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.oneOf;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
 
@@ -34,5 +36,18 @@ public class MainTest {
     public void shouldReturnEmptyPropertiesForMissingFile() {
         assertThat("Missing file should give empty properties",
                 Main.loadPropertiesFromFile("does-not-exist.properties").isEmpty(), is(true));
+    }
+
+    @Test
+    public void shouldReturnEmptyPropertiesWhenReadFails() {
+        final InputStream failingStream = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw new IOException("Simulated read failure");
+            }
+        };
+
+        assertThat("Unreadable stream should give empty properties",
+                Main.loadProperties(failingStream, "failing stream").isEmpty(), is(true));
     }
 }
