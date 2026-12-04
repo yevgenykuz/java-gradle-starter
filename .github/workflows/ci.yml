@@ -1,6 +1,10 @@
 name: All JDKs on all OSs
 
-on: [push, pull_request]
+# pushes to other branches are built through their pull request, not twice
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: read
