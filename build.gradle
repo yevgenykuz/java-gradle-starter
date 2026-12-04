@@ -31,10 +31,10 @@ dependencies {
     spotbugsPlugins 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.14.0' // SpotBugs security checks plugin
 }
 
-// compile for Java 17 bytecode and APIs with whatever JDK (17 or newer) runs Gradle,
+// compile for Java 21 bytecode and APIs with whatever JDK (21 or newer) runs Gradle,
 // so the CI matrix also tests the build on newer JDKs; set compiler encoding to UTF-8
 tasks.withType(JavaCompile).configureEach {
-    options.release = 17
+    options.release = 21
     options.encoding = 'UTF-8'
 }
 
