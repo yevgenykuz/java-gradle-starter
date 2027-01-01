@@ -18,16 +18,16 @@ repositories {
 }
 
 dependencies {
-    implementation 'ch.qos.logback:logback-classic:1.6.8'
+    implementation 'ch.qos.logback:logback-classic:1.6.10'
     testImplementation platform('org.junit:junit-bom:6.1.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'org.hamcrest:hamcrest:3.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     // code quality tools, declared here (not as toolVersion) so Dependabot keeps them up to date
-    checkstyle 'com.puppycrawl.tools:checkstyle:14.5.0'
-    pmd 'net.sourceforge.pmd:pmd-java:7.30.0'
-    pmd 'net.sourceforge.pmd:pmd-ant:7.30.0' // keep at the same version as pmd-java
+    checkstyle 'com.puppycrawl.tools:checkstyle:14.6.0'
+    pmd 'net.sourceforge.pmd:pmd-java:7.31.0'
+    pmd 'net.sourceforge.pmd:pmd-ant:7.31.0' // keep at the same version as pmd-java
     spotbugsPlugins 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.14.0' // SpotBugs security checks plugin
 }
 
